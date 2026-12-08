@@ -33,6 +33,10 @@ The strings of the memory dump reveals that even more brands are involved:
 
 ## Connectors
 
+Viewpoint for all the pinouts listed here: 
+- the blue 12-pin socket is on the top left side 
+- the blue GPS antenna connector is on the bottom right side. 
+
 ### 12-pin black socket
 
 Power and CAN is for sure, speaker things are guesses.  
@@ -57,16 +61,17 @@ I guess inputs because of the high impedance.
 ### 4-pin darkblue socket
 
 Connected to the USB controller chip.
+It recognizes pendrive, but USB HID devices does not work (tried with mouse). 
 
 ```
-D+/- | GND
-+05V | D+/-
+D+ | 0V
+5V | D-
 ```
 
 ### Other sockets
 
 - The 4-pin blue antenna socket is GPS
-- The yellow and orange antenna sockets are radio
+- The yellow and orange antenna sockets are radios
 
 # Turning ON
 
