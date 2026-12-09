@@ -93,6 +93,28 @@ DON'T DO IT if you plan to use your head unit normally, but this is good for my 
 I needed one more thing to make it turn on: feeding 12V to the blue socket too.  
 With the 2 different 12V feeds and the CAN sleep mechanism disabled, it turns on. 
 
+## Normal Currents
+
+| current | state |
+|---------|-------|
+| ~0.00A | When only the CAN chip listens for valid CAN signal |
+| ~0.09A | When the CAN chip wakes up the CPU to parse CAN signals |
+| ~0.60A | When the system wakes up, but the screen is still OFF |
+| ~1.00A | With screen ON |
+
+# Destroying
+
+During reverse engineering we can make mistakes. I will collect my ones here.
+
+## Connecting the screen board reversed
+
+Only the casing protects against connecting the screen PCB reversed, the connector itself does not.  
+Doing that will result in ~2.62A power consumption, and destroys the bluetooth SoC in seconds.  
+The damaged chip increases the power consumption with 0.8A, and converts it to heat.  
+The radio tolerates it and the system starts up normally, so the issue can remain hidden.  
+I "solved" it by cutting the 3.3V power wire of the bluetooth module on the screen PCB.
+The system does not detect the absence of the chip, and starts up normally. 
+
 # Analysis
 
 ## BOM
