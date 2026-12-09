@@ -49,7 +49,7 @@ I guess speakers because of the low and constant impedances.
 
 ### 12-bin blue socket
 
-Camera inputs are sure, as they have paths to the video decoder chip.
+Camera inputs are sure, as they have paths to the video decoder chip.  
 Unknown inputs are guessed because of the high impedance. 
 
 ```
@@ -59,7 +59,7 @@ Unknown inputs are guessed because of the high impedance.
 
 ### 4-pin darkblue socket
 
-Connected to the USB controller chip.
+Connected to the USB controller chip.  
 It recognizes pendrive, but USB HID devices does not work (tried with mouse). 
 
 ```
