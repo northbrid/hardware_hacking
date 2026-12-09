@@ -49,13 +49,12 @@ I guess speakers because of the low and constant impedances.
 
 ### 12-bin blue socket
 
-The only thing I know here is where should I connect the 12V.  
-But I guess there are inputs in this socket, like AUX.  
-I guess inputs because of the high impedance.
+Camera inputs are sure, as they have paths to the video decoder chip.
+Unknown inputs are guessed because of the high impedance. 
 
 ```
-     | ???? | ???? | INP1 | INP2 | ????
-+12V | ???? | ???? | INP1 | INP2 | ???? | ????
+     | ???? | ???? | INP1 | INP2 | CAM1
++12V | ???? | ???? | INP1 | INP2 | CAM2 | ????
 ```
 
 ### 4-pin darkblue socket
@@ -112,30 +111,41 @@ Only the casing protects against connecting the screen PCB reversed, the connect
 Doing that will result in ~2.62A power consumption, and destroys the bluetooth SoC in seconds.  
 The damaged chip increases the power consumption with 0.8A, and converts it to heat.  
 The radio tolerates it and the system starts up normally, so the issue can remain hidden.  
-I "solved" it by cutting the 3.3V power wire of the bluetooth module on the screen PCB.
+I "solved" it by cutting the 3.3V power wire of the bluetooth module on the screen PCB.  
 The system does not detect the absence of the chip, and starts up normally. 
 
 # Analysis
 
 ## BOM
 
-I did not identify everything, just a few components
-
-| Chip | Function | 
-|------|----------|
-| TJA1055 | CAN Transceiver |
-| d70f3554m1 | |
-| STA8089 | GPS Receiver | 
-| 16984RA | USB controller | 
-| TI 2901AVQ | 30 differential comparator | 
-| TPS43300A | Buck converter | 
-| ST STA610 | 2x AM/FM/HD/DRM/DAB tuner | 
-| ST STA662 | Radio decoder / tuner controller | 
-| W9812G6JB | SDRAM for the radio decoder | 
-| MAX20084BA | i2c-controlled antenna PSU | 
-| TLF4277E | Voltage Regulator | 
-| PCM1808 | Stereo ADC | 
-| PCM1681 | DAC |
+| Board | Brand | Chip | Function | 
+|-------|-------|------|----------|
+| main | NXP | MCIMX6U6AVM08AD | Main System SoC |
+| main | NXP | D70F3554M1 | TBD: Unknown |
+| main | Micron | D9SHJ | 2x DDR3 SDRAM for the SoC |
+| main | Winbond | 25Q32BVSAG | Flash for the SoC |
+| main | Samsung | KLM8G1GEUP | eMMC for the SoC |
+| main | NXP | TJA1055 | CAN Transceiver | 
+| main | ST | STA8089 | GPS Receiver | 
+| main | Winbond | 25Q16JVSAQ | Flash for the GPS |
+| main | Analog | ADV7182A | SDTV Video Decoder | 
+| main | Analog | 16984RA | USB Power Controller | 
+| main | TI | TPS43300A | Buck Converter |
+| main | TI | 2901AVQ | Differential Comparator | 
+| radio | ST | STA662 | Radio SoC & tuner controller | 
+| radio | ST | STA610 | 2x AM/FM/HD/DRM/DAB tuner | 
+| radio | Winbond | 25Q32BVSAG | Flash for the radio SoC |
+| radio | Winbond | W9812G6JB | SDRAM for the radio SoC | 
+| radio | Analog | MAX20084BA | i2c-controlled dual-antenna PSU | 
+| radio | TI | PCM1808 | Stereo Audio ADC | 
+| radio | TI | PCM1681 | 8-channel Audio DAC |
+| radio | ST | 258WY | Dual Operational Amplifier | 
+| radio | ST | 33079Y | 2x Quad Operational Amplifier | 
+| radio | Infineon | TLF4277E | Voltage Regulator |
+| screen | Atmel | MXT1067TD | Touchscreen Controller |
+| screen | Alps | UGKZ7A2001A | Bluetooth Module | 
+| screen | ROHM | SP8K32 | 4V Drive MOSFET |
+| screen | ROHM | BD81A34EFV | 4ch white LED driver | 
 
 ## SPI Flash
 
@@ -245,7 +255,15 @@ An SQLite database also resides in this flash chip:
 - `SELECT count(*) FROM dab_service WHERE dab_filter(e)`
 - `SELECT count(*) FROM dab_service_component WHERE dab_filter(e)`
 
-It even has pretty complex SQL queries, like:
+It even has pretty complex SQL queries and custom SQL functions, like:
 ```sql
-CREATE TEMP VIEW dab_ensemble_f0 AS SELECT *,dab_filter(o) as f0 FROM dab_ensemble WHERE dab_filter(o);CREATE TEMP VIEW dab_ensemble_frequency_f0 AS SELECT * FROM dab_ensemble_frequency WHERE dab_filter(e);CREATE TEMP VIEW dab_service_f0 AS SELECT *,dab_filter(o) as f0 FROM dab_service WHERE dab_filter(e) AND dab_filter(o);CREATE TEMP VIEW dab_service_component_f0 AS SELECT *,dab_filter(0,e,o) as f0 FROM dab_service_component WHERE dab_filter(e) AND dab_filter(o);CREATE TEMP VIEW dab_ensemble_f1 AS SELECT *,dab_filter(1,o) as f1 FROM dab_ensemble WHERE dab_filter(1,o);CREATE TEMP VIEW dab_service_f1 AS SELECT *,dab_filter(1,e,o) as f1 FROM dab_service WHERE dab_filter(1,e,o);CREATE TEMP VIEW dab_service_component_f1 AS SELECT *,dab_filter(1,e,o) as f1 FROM dab_service_component WHERE dab_filter(1,e,o) AND dab_filter(1,s);CREATE TEMP VIEW dab_user_app_information_f0 AS SELECT * FROM dab_user_app_information WHERE dab_filter(0,e,c);CREATE TEMP VIEW dab_fig_0_6_f0 AS SELECT * FROM dab_fig_0_6;
+CREATE TEMP VIEW dab_ensemble_f0 AS SELECT *,dab_filter(o) as f0FROM dab_ensemble WHERE dab_filter(o);
+CREATE TEMP VIEW dab_ensemble_frequency_f0 AS SELECT * FROM dab_ensemble_frequency WHERE dab_filter(e);
+CREATE TEMP VIEW dab_service_f0 AS SELECT *,dab_filter(o) as f0 FROM dab_service WHERE dab_filter(e) AND dab_filter(o);
+CREATE TEMP VIEW dab_service_component_f0 AS SELECT *,dab_filter(0,e,o) as f0 FROM dab_service_component WHERE dab_filter(e) AND dab_filter(o);
+CREATE TEMP VIEW dab_ensemble_f1 AS SELECT *,dab_filter(1,o) as f1 FROM dab_ensemble WHERE dab_filter(1,o);
+CREATE TEMP VIEW dab_service_f1 AS SELECT *,dab_filter(1,e,o) as f1 FROM dab_service WHERE dab_filter(1,e,o);
+CREATE TEMP VIEW dab_service_component_f1 AS SELECT *,dab_filter(1,e,o) as f1 FROM dab_service_component WHERE dab_filter(1,e,o) AND dab_filter(1,s);
+CREATE TEMP VIEW dab_user_app_information_f0 AS SELECT * FROM dab_user_app_information WHERE dab_filter(0,e,c);
+CREATE TEMP VIEW dab_fig_0_6_f0 AS SELECT * FROM dab_fig_0_6;
 ```
