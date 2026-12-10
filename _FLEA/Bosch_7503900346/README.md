@@ -121,7 +121,7 @@ The system does not detect the absence of the chip, and starts up normally.
 | Board | Brand | Chip | Function | 
 |-------|-------|------|----------|
 | main | NXP | MCIMX6U6AVM08AD | Main System SoC |
-| main | NXP | D70F3554M1 | TBD: Unknown |
+| main | NXP | D70F3554M1 | LQFP144, probably Renesas V850 |
 | main | Micron | D9SHJ | 2x DDR3 SDRAM for the SoC |
 | main | Winbond | 25Q32BVSAG | Flash for the SoC |
 | main | Samsung | KLM8G1GEUP | eMMC for the SoC |
